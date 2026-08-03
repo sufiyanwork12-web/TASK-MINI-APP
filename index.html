@@ -6,256 +6,197 @@
   <title>TaskEarn India Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    /* 🌈 Continuous Smooth Color Changing Background Animation */
     @keyframes smoothGradient {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, sans-serif;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
-      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1c29, #0d3b66);
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #0d3b66);
       background-size: 400% 400%;
-      animation: smoothGradient 12s ease infinite;
-      color: #ffffff;
-      min-height: 100vh;
+      animation: smoothGradient 10s ease infinite;
+      color: #fff;
       padding: 16px;
       padding-bottom: 80px;
     }
-
-    /* Glassmorphism Card Style */
     .card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255,255,255,0.15);
     }
-
-    .balance-title {
-      font-size: 14px;
-      opacity: 0.8;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .balance-amount {
-      font-size: 36px;
-      font-weight: 800;
-      color: #00ffcc;
-      margin: 8px 0;
-      text-shadow: 0 0 20px rgba(0, 255, 204, 0.4);
-    }
-
     .btn {
       width: 100%;
-      padding: 14px;
+      padding: 12px;
       border: none;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 10px;
+      font-weight: bold;
       color: #fff;
       background: linear-gradient(135deg, #ff007f, #7928ca);
-      box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
-      transition: all 0.3s ease;
       margin-top: 10px;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-secondary {
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
-      box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
-    }
-
-    /* Tab Navigation */
-    .nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 12, 41, 0.85);
-      backdrop-filter: blur(20px);
-      display: flex;
-      justify-content: space-around;
-      padding: 12px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .nav-item {
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 12px;
-      text-align: center;
       cursor: pointer;
-      flex: 1;
     }
-
-    .nav-item.active {
-      color: #00ffcc;
-      font-weight: bold;
-    }
-
-    .nav-item span {
-      display: block;
-      font-size: 20px;
-      margin-bottom: 2px;
-    }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
+    .btn-sec { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+    .btn-green { background: linear-gradient(135deg, #11998e, #38ef7d); color: #000; }
+    .btn-danger { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
     input {
       width: 100%;
       padding: 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.3);
       color: #fff;
       margin-top: 8px;
-      font-size: 15px;
-    }
-
-    input:focus {
       outline: none;
-      border-color: #00ffcc;
     }
+    .nav-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(15, 12, 41, 0.95);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-item { color: #aaa; text-align: center; font-size: 12px; cursor: pointer; }
+    .nav-item.active { color: #00ffcc; font-weight: bold; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Admin only tab hidden by default */
+    #admin-nav-item { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- 💰 WALLET / HOME TAB -->
+  <!-- 🏠 1. HOME TAB -->
   <div id="tab-home" class="tab-content active">
     <div class="card">
-      <div class="balance-title">Available Balance</div>
-      <div class="balance-amount">₹<span id="user-balance">0.00</span></div>
-      <p style="font-size: 13px; opacity: 0.7;">Linked UPI: <b id="user-upi">Not Set</b></p>
+      <h3 style="color:#00ffcc;">📢 Rules & Announcements</h3>
+      <p style="font-size:13px; margin-top:6px; opacity:0.9;">
+        • Daily tasks complete karke proof submit karein.<br>
+        • Minimum withdrawal amount ₹10 hai.<br>
+        • Payment har shaam 8 baje UPI me transfer hoga.
+      </p>
     </div>
 
     <div class="card">
-      <h3>🚀 Quick Actions</h3>
-      <button class="btn btn-secondary" onclick="switchTab('tab-tasks')">📋 View Tasks</button>
-      <button class="btn" onclick="switchTab('tab-withdraw')">💸 Withdraw Cash</button>
+      <h3>🎁 Daily Bonus</h3>
+      <p style="font-size:12px; opacity:0.8;">Aaj ka free bonus claim karne ke liye button dabayein!</p>
+      <button class="btn btn-green" onclick="claimDailyBonus()">⚡ Claim Daily Bonus</button>
     </div>
   </div>
 
-  <!-- 📋 TASKS TAB -->
+  <!-- 📋 2. TASKS TAB -->
   <div id="tab-tasks" class="tab-content">
-    <h2>📋 Available Tasks</h2>
-    <br>
-    <div id="tasks-container">
-      <div class="card">
-        <h3>📱 Assassin Game Review</h3>
-        <p style="color: #00ffcc; font-weight: bold; margin: 4px 0;">Reward: ₹10.00</p>
-        <p style="font-size: 13px; opacity: 0.8;">📝 Instruction: 5-Star rating dein aur 'Awesome Game' comment karein.</p>
-        <button class="btn btn-secondary" onclick="window.open('https://play.google.com/store/apps/details?id=com.rubygames.assassin')">🔗 Open App Link</button>
-        <input type="file" id="proof-input" accept="image/*" style="display:none;" onchange="submitProof()">
-        <button class="btn" onclick="document.getElementById('proof-input').click()">📸 Upload Proof Screenshot</button>
-      </div>
+    <div class="card">
+      <h3>⭐ PlayStore App Review</h3>
+      <p style="color:#00ffcc; font-size:14px; margin-top:4px;">Reward: ₹10.00</p>
+      <p style="font-size:12px; margin-top:4px;">📝 5-Star review aur positive comment karein.</p>
+      <button class="btn btn-sec" onclick="window.open('https://play.google.com/store')">🔗 Open PlayStore Link</button>
+      <button class="btn" onclick="sendTaskProof('PlayStore App Review Task')">📸 Submit Proof Request</button>
     </div>
   </div>
 
-  <!-- 💸 WITHDRAW & UPI TAB -->
+  <!-- 💸 3. WITHDRAW TAB -->
   <div id="tab-withdraw" class="tab-content">
     <div class="card">
-      <h3>💳 Set / Update UPI ID</h3>
-      <input type="text" id="upi-input" placeholder="e.g. 9876543210@paytm">
-      <button class="btn btn-secondary" onclick="saveUPI()">Save UPI ID</button>
-    </div>
-
-    <div class="card">
-      <h3>💸 Request Withdrawal</h3>
-      <input type="number" id="withdraw-amount" placeholder="Enter Amount (₹)">
-      <button class="btn" onclick="requestWithdraw()">Withdraw Money</button>
+      <h3>💳 Request Withdrawal</h3>
+      <p style="font-size:12px; opacity:0.8; margin-bottom:10px;">Apni UPI ID aur Amount daal kar request bhejey.</p>
+      
+      <input type="text" id="wdr-upi" placeholder="UPI ID (e.g. 9876543210@paytm)">
+      <input type="number" id="wdr-amount" placeholder="Amount (e.g. 50)">
+      
+      <button class="btn" onclick="sendWithdrawRequest()">🚀 Send Withdrawal Request</button>
     </div>
   </div>
 
-  <!-- 🏆 LEADERBOARD & REFER TAB -->
-  <div id="tab-refer" class="tab-content">
+  <!-- 💬 4. SUPPORT TAB -->
+  <div id="tab-support" class="tab-content">
     <div class="card">
-      <h3>👥 Refer & Earn</h3>
-      <p style="font-size: 14px; margin: 8px 0;">Har referral par paayein **₹2 Instant Bonus**!</p>
-      <input type="text" id="ref-link" readonly value="Loading link...">
-      <button class="btn btn-secondary" onclick="copyRefLink()">🔗 Copy Referral Link</button>
-    </div>
-
-    <div class="card">
-      <h3>🏆 Top Earners Leaderboard</h3>
-      <br>
-      <p>🥇 User 6951*** — ₹250.00</p>
-      <p>🥈 User 8654*** — ₹180.00</p>
-      <p>🥉 User 5421*** — ₹95.00</p>
+      <h3>💬 Help & Support</h3>
+      <p style="font-size:13px; margin-top:5px;">Kisi bhi problem ke liye direct Admin se chat karein.</p>
+      <button class="btn btn-sec" onclick="window.open('https://t.me/meowsmshelp')">📲 Contact Admin Support</button>
     </div>
   </div>
 
-  <!-- 📌 BOTTOM NAVIGATION BAR -->
+  <!-- 🔐 5. ADMIN PANEL TAB (ONLY FOR ADMINS) -->
+  <div id="tab-admin" class="tab-content">
+    <div class="card">
+      <h3 style="color:#ff007f;">🛠️ Admin Control Panel</h3>
+      <p style="font-size:12px; opacity:0.8; margin-bottom:10px;">Yeh tab sirf Admin aur Agent ko hi dikhai de raha hai.</p>
+      
+      <button class="btn btn-sec" onclick="checkPendingRequests()">🔄 Refresh Pending Requests</button>
+    </div>
+
+    <div id="admin-requests-list">
+      <!-- Requests will load here dynamically -->
+      <p style="text-align:center; opacity:0.6; font-size:13px;">Requests load karne ke liye Refresh dabayein.</p>
+    </div>
+  </div>
+
+  <!-- 📌 BOTTOM NAV BAR -->
   <div class="nav-bar">
-    <div class="nav-item active" onclick="switchTab('tab-home', this)">
-      <span>🏠</span> Home
-    </div>
-    <div class="nav-item" onclick="switchTab('tab-tasks', this)">
-      <span>📋</span> Tasks
-    </div>
-    <div class="nav-item" onclick="switchTab('tab-withdraw', this)">
-      <span>💳</span> Wallet
-    </div>
-    <div class="nav-item" onclick="switchTab('tab-refer', this)">
-      <span>👥</span> Refer
-    </div>
+    <div class="nav-item active" onclick="switchTab('tab-home', this)">🏠 Home</div>
+    <div class="nav-item" onclick="switchTab('tab-tasks', this)">📋 Tasks</div>
+    <div class="nav-item" onclick="switchTab('tab-withdraw', this)">💳 Withdraw</div>
+    <div class="nav-item" onclick="switchTab('tab-support', this)">💬 Support</div>
+    <!-- Hidden tab for regular users -->
+    <div id="admin-nav-item" class="nav-item" onclick="switchTab('tab-admin', this)">🔐 Admin Panel</div>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
-    tg.expand(); // Fullscreen Mini App
+    tg.expand();
 
-    function switchTab(tabId, el) {
+    // 👑 ADMIN USER IDs
+    const ADMIN_IDS = [6951677341, 8654067950];
+
+    // Check if current user is Admin
+    const currentUser = tg.initDataUnsafe?.user;
+    if (currentUser && ADMIN_IDS.includes(currentUser.id)) {
+      // Unhide Admin Tab Button
+      document.getElementById('admin-nav-item').style.display = 'block';
+    }
+
+    function switchTab(id, el) {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
+      document.getElementById(id).classList.add('active');
       if(el) el.classList.add('active');
     }
 
-    function saveUPI() {
-      const upi = document.getElementById('upi-input').value;
-      if(!upi) return alert('Kripya UPI ID enter karein!');
-      document.getElementById('user-upi').innerText = upi;
-      tg.showAlert("✅ UPI ID Save ho gayi!");
+    function claimDailyBonus() {
+      tg.sendData(JSON.stringify({ type: "DAILY_BONUS" }));
+      tg.close();
     }
 
-    function requestWithdraw() {
-      const amt = document.getElementById('withdraw-amount').value;
-      if(!amt || amt <= 0) return alert('Valid Amount daalein!');
-      tg.showAlert(`💸 ₹${amt} Withdrawal Request bhej di gayi hai!`);
+    function sendTaskProof(taskName) {
+      tg.sendData(JSON.stringify({ type: "PROOF_REQUEST", task: taskName }));
+      tg.close();
     }
 
-    function submitProof() {
-      tg.showAlert("📸 Screenshot Upload Ho Gaya! Verification Pending.");
+    function sendWithdrawRequest() {
+      const upi = document.getElementById('wdr-upi').value;
+      const amt = document.getElementById('wdr-amount').value;
+
+      if(!upi || !upi.includes('@')) return tg.showAlert("❌ Sahi UPI ID daalein!");
+      if(!amt || amt <= 0) return tg.showAlert("❌ Valid Amount daalein!");
+
+      tg.sendData(JSON.stringify({
+        type: "WITHDRAW_REQUEST",
+        upi: upi,
+        amount: amt
+      }));
+      tg.close();
     }
 
-    function copyRefLink() {
-      const link = document.getElementById('ref-link');
-      link.select();
-      document.execCommand('copy');
-      tg.showAlert("🔗 Referral Link Copied!");
-    }
-
-    // Set Ref Link
-    const user = tg.initDataUnsafe?.user;
-    if(user) {
-      document.getElementById('ref-link').value = `https://t.me/TaskEarnIndiaBot?start=${user.id}`;
+    // Function to request Pending List from Bot
+    function checkPendingRequests() {
+      tg.sendData(JSON.stringify({ type: "GET_ADMIN_DATA" }));
     }
   </script>
 </body>
